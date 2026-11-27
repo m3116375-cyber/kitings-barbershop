@@ -113,6 +113,8 @@ class OrderController extends Controller
     /** AJAX: sinkronkan status pembayaran langsung dari Midtrans (berguna saat webhook belum sampai). */
     public function check(Booking $booking, MidtransService $midtrans)
     {
+        \Log::info('TOMBOL CEK PEMBAYARAN TERPANGGIL');
+        
         $booking = $this->own($booking);
         $payment = $booking->payment;
 

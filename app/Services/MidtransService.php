@@ -119,24 +119,41 @@ class MidtransService
     }
 
     /** Tanya status transaksi langsung ke Midtrans (dipakai saat webhook belum/tidak sampai, mis. di localhost). */
+    
     public function fetchStatus(string $orderId): ?array
     {
-        $response = Http::withBasicAuth((string) $this->serverKey(), '')
-            ->acceptJson()->timeout(15)
-            ->get($this->coreApi() . '/' . $orderId . '/status');
+    $response = Http::withBasicAuth((string) $this->serverKey(), '')
+        ->acceptJson()
+        ->timeout(15)
+        ->get($this->coreApi() . '/' . $orderId . '/status');
 
-        if ($response->failed()) {
-            return null;
-        }
+    if ($response->failed()) {
+        \Illuminate\Support\Facades\Log::error('Midtrans gagal mengambil status transaksi', [
+            'order_id' => $orderId,
+            'http_status' => $response->status(),
+            'response' => $response->body(),
+        ]);
 
-        $data = $response->json();
+        return null;
+    }
 
-        // Midtrans mengembalikan HTTP 200 dengan status_code 404 bila transaksi belum ada.
-        if (($data['status_code'] ?? null) === '404') {
-            return null;
-        }
+    $data = $response->json();
 
-        return $data;
+    if (($data['status_code'] ?? null) === '404') {
+        \Illuminate\Support\Facades\Log::warning('Transaksi tidak ditemukan di Midtrans', [
+            'order_id' => $orderId,
+            'response' => $data,
+        ]);
+
+        return null;
+    }
+
+    \Illuminate\Support\Facades\Log::info('Status transaksi berhasil diperiksa', [
+        'order_id' => $orderId,
+        'transaction_status' => $data['transaction_status'] ?? null,
+    ]);
+
+    return $data;
     }
 
     /** Validasi tanda tangan notifikasi: SHA512(order_id + status_code + gross_amount + ServerKey). */
