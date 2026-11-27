@@ -11,9 +11,8 @@ class MasterDataSeeder extends Seeder
 {
     public function run(): void
     {
-        // Jam operasional: setiap hari 09.00-21.00, slot 60 menit, kapasitas 3 pelanggan per slot.
         foreach (range(0, 6) as $day) {
-            OperatingHour::updateOrCreate(['day_of_week' => $day], [
+            OperatingHour::firstOrCreate(['day_of_week' => $day], [
                 'is_open' => true,
                 'open_time' => '09:00:00',
                 'close_time' => '21:00:00',
@@ -29,7 +28,7 @@ class MasterDataSeeder extends Seeder
             ['Creambath', 'Perawatan rambut dan kulit kepala dengan pijat relaksasi.', 60000, 40],
         ];
         foreach ($services as [$name, $desc, $price, $duration]) {
-            Service::updateOrCreate(['name' => $name], ['description' => $desc, 'price' => $price, 'duration_minutes' => $duration, 'is_active' => true]);
+            Service::firstOrCreate(['name' => $name], ['description' => $desc, 'price' => $price, 'duration_minutes' => $duration, 'is_active' => true]);
         }
 
         $products = [
@@ -39,7 +38,7 @@ class MasterDataSeeder extends Seeder
             ['Hair Tonic', 'Tonik penyegar kulit kepala.', 45000, 10],
         ];
         foreach ($products as [$name, $desc, $price, $stock]) {
-            Product::updateOrCreate(['name' => $name], ['description' => $desc, 'price' => $price, 'stock' => $stock, 'is_active' => true]);
+            Product::firstOrCreate(['name' => $name], ['description' => $desc, 'price' => $price, 'stock' => $stock, 'is_active' => true]);
         }
     }
 }
