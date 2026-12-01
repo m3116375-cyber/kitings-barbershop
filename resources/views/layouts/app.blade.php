@@ -25,6 +25,7 @@
         }
     </script>
 
+    @include('partials.responsive')
     @stack('head')
 </head>
 
@@ -35,14 +36,14 @@
                    w-full bg-black/90 backdrop-blur-md
                    border-b border-white/10 text-white">
 
-        <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
+        <div class="max-w-6xl mx-auto px-4 sm:px-5 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 
             <a href="{{ route('home') }}"
                class="font-bold tracking-wide text-amber-400">
                 KITING'S BARBERSHOP
             </a>
 
-            <nav class="flex items-center gap-4 text-sm">
+            <nav class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
 
                 <a href="{{ route('home') }}"
                    class="hover:text-amber-400">

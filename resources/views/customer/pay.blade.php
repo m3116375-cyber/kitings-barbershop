@@ -3,16 +3,16 @@
 @section('bg', 'images/hero.jpg')
 @section('overlay', 'bg-black/75')
 @section('content')
-<section class="pt-10 pb-6">
+<section class="pt-6 sm:pt-10 pb-4 sm:pb-6">
     <h1 class="font-serif font-bold text-3xl md:text-4xl">Pem<span class="text-gold">bayaran</span></h1>
     <p class="mt-2 text-white/75">Pesanan <span class="font-semibold text-gold">{{ $booking->code }}</span> berhasil dibuat. Pilih metode pembayaran.</p>
 </section>
 
 <div id="pay-app" data-snap-url="{{ route('orders.snap', $booking) }}" data-check-url="{{ route('orders.check', $booking) }}"
-     data-show-url="{{ route('orders.show', $booking) }}" data-csrf="{{ csrf_token() }}" class="grid md:grid-cols-2 gap-6">
+     data-show-url="{{ route('orders.show', $booking) }}" data-csrf="{{ csrf_token() }}" class="grid md:grid-cols-2 gap-4 sm:gap-6">
 
     {{-- Ringkasan --}}
-    <section class="reveal bg-black/60 backdrop-blur border border-white/15 rounded-xl p-5">
+    <section class="reveal bg-black/60 backdrop-blur border border-white/15 rounded-xl p-4 sm:p-5">
         <h2 class="font-serif text-xl font-semibold border-l-4 border-gold pl-3 mb-4">Ringkasan Pesanan</h2>
         <div class="text-sm space-y-1.5">
             <div class="flex justify-between"><span class="text-white/60">Tanggal</span><span class="font-semibold">{{ tgl($booking->slot->date, 'l, d F Y') }}</span></div>
@@ -31,7 +31,7 @@
 
     {{-- Metode pembayaran --}}
     <section class="space-y-4">
-        <div class="bg-black/60 backdrop-blur border border-white/15 rounded-xl p-5">
+        <div class="bg-black/60 backdrop-blur border border-white/15 rounded-xl p-4 sm:p-5">
             <div class="flex items-center gap-3">
                 <i data-lucide="credit-card" class="w-7 h-7 text-gold"></i>
                 <div class="font-semibold text-lg">Bayar Online (Midtrans)</div>
@@ -46,7 +46,7 @@
             @endif
         </div>
 
-        <div class="bg-black/60 backdrop-blur border border-white/15 rounded-xl p-5">
+        <div class="bg-black/60 backdrop-blur border border-white/15 rounded-xl p-4 sm:p-5">
             <div class="flex items-center gap-3">
                 <i data-lucide="banknote" class="w-7 h-7 text-gold"></i>
                 <div class="font-semibold text-lg">COD (Bayar di Tempat)</div>
@@ -57,7 +57,7 @@
             </form>
         </div>
 
-        <a href="{{ route('orders.show', $booking) }}" class="block text-center text-sm text-white/60 hover:text-gold">Bayar nanti &rarr; lihat detail pesanan</a>
+        <a href="{{ route('orders.show', $booking) }}" class="flex items-center justify-center min-h-[44px] text-sm text-white/60 hover:text-gold">Bayar nanti &rarr; lihat detail pesanan</a>
     </section>
 </div>
 @endsection

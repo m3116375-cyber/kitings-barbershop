@@ -3,15 +3,15 @@
 @section('bg', 'images/login.jpg')
 @section('overlay', 'bg-black/20')
 @section('content')
-<div class="min-h-[calc(100vh-72px)] flex items-center justify-center lg:justify-end py-10">
-    <div class="w-full max-w-md bg-black/85 backdrop-blur border border-gold/30 rounded-2xl p-8 shadow-2xl">
+<div class="min-h-[calc(100svh-64px)] md:min-h-[calc(100svh-72px)] flex items-center justify-center lg:justify-end py-6 sm:py-10">
+    <div class="w-full max-w-md bg-black/85 backdrop-blur border border-gold/30 rounded-2xl p-5 sm:p-8 shadow-2xl">
         <div class="text-center">
             <h1 class="font-serif text-3xl font-bold text-gold">KTNG CUT 23</h1>
             <p class="mt-1 text-sm text-white/85">Selamat Datang Kembali</p>
             <div class="mx-auto mt-3 h-1 w-16 rounded bg-gold"></div>
         </div>
 
-        <h2 class="mt-8 text-xl font-semibold">Login Akun</h2>
+        <h2 class="mt-6 sm:mt-8 text-xl font-semibold">Login Akun</h2>
         <form method="POST" action="{{ route('login') }}" class="mt-5 space-y-5">
             @csrf
             <div>

@@ -237,7 +237,7 @@ Warna dan tipografi asli tetap dipertahankan
     <div class="owner-layout-header">
 
         <div class="owner-layout-heading">
-            <h1 class="text-2xl font-bold">
+            <h1 class="text-xl sm:text-2xl font-bold">
                 Dashboard Owner
             </h1>
 

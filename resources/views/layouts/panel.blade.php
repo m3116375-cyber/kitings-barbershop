@@ -106,6 +106,7 @@
             }
         }
     </style>
+    @include('partials.responsive')
     @stack('head')
 </head>
 @php
@@ -124,32 +125,57 @@
         ];
 @endphp
 <body class="panel-site font-sans text-white bg-ink min-h-screen">
-<div class="flex flex-col md:flex-row min-h-screen">
 
-    {{-- SIDEBAR --}}
-    <aside class="no-print md:w-60 bg-black/70 backdrop-blur border-b md:border-b-0 md:border-r border-white/15 md:min-h-screen shrink-0 md:sticky md:top-0 md:h-screen md:overflow-y-auto">
-        <div class="px-4 py-5 border-b border-white/15">
-            <a href="{{ route('home') }}" class="flex items-center gap-3 text-gold font-semibold tracking-wide">
-                <i data-lucide="scissors" class="w-6 h-6"></i>
-                KITING'S
-            </a>
-            <div class="mt-2 text-xs text-white/60">{{ ucfirst($role) }} &middot; {{ auth()->user()->name }}</div>
+{{-- TOP BAR (tablet & ponsel): tombol drawer --}}
+<header class="no-print lg:hidden sticky top-0 z-40 h-14 px-3 flex items-center justify-between gap-3 bg-black/90 backdrop-blur border-b border-white/15">
+    <a href="{{ route('home') }}" class="flex items-center gap-2 min-w-0 text-gold font-semibold tracking-wide">
+        <i data-lucide="scissors" class="w-5 h-5 shrink-0"></i>
+        <span class="truncate">KITING'S</span>
+        <span class="hidden sm:inline text-xs font-normal text-white/60 truncate">&middot; {{ ucfirst($role) }}</span>
+    </a>
+    <button type="button" id="drawer-open" aria-controls="panel-drawer" aria-expanded="false" aria-label="Buka menu"
+            class="shrink-0 inline-flex items-center justify-center w-11 h-11 -mr-1 rounded-lg text-white hover:text-gold hover:bg-white/10">
+        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
+</header>
+
+{{-- Latar gelap di belakang drawer --}}
+<div id="drawer-backdrop" class="no-print hidden lg:hidden fixed inset-0 z-40 bg-black/70" aria-hidden="true"></div>
+
+<div class="flex flex-col lg:flex-row lg:min-h-screen">
+
+    {{-- SIDEBAR: drawer di tablet/ponsel, sidebar tetap di desktop --}}
+    <aside id="panel-drawer"
+           class="no-print fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] -translate-x-full transition-transform duration-200 ease-out bg-ink border-r border-white/15 overflow-y-auto
+                  lg:static lg:z-auto lg:translate-x-0 lg:w-60 lg:max-w-none lg:bg-black/70 lg:backdrop-blur lg:min-h-screen lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
+        <div class="px-4 py-5 border-b border-white/15 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <a href="{{ route('home') }}" class="flex items-center gap-3 text-gold font-semibold tracking-wide">
+                    <i data-lucide="scissors" class="w-6 h-6"></i>
+                    KITING'S
+                </a>
+                <div class="mt-2 text-xs text-white/60 break-words">{{ ucfirst($role) }} &middot; {{ auth()->user()->name }}</div>
+            </div>
+            <button type="button" id="drawer-close" aria-label="Tutup menu"
+                    class="lg:hidden shrink-0 inline-flex items-center justify-center w-10 h-10 -mr-2 -mt-1 rounded-lg text-white/80 hover:text-gold hover:bg-white/10">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+            </button>
         </div>
-        <nav class="p-3 flex md:flex-col gap-1 text-sm overflow-x-auto">
+        <nav class="p-3 flex flex-col gap-1 text-sm" aria-label="Menu panel">
             @foreach($menu as [$label, $pattern, $url, $icon])
                 @php $active = request()->routeIs($pattern); @endphp
-                <a href="{{ $url }}" class="flex items-center gap-2 px-3 py-2 rounded-lg whitespace-nowrap {{ $active ? 'bg-gold text-black font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-gold' }}">
+                <a href="{{ $url }}" @if($active) aria-current="page" @endif class="flex items-center gap-3 px-3 py-3 lg:py-2 rounded-lg whitespace-nowrap {{ $active ? 'bg-gold text-black font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-gold' }}">
                     <i data-lucide="{{ $icon }}" class="w-4 h-4"></i>{!! $label !!}
                 </a>
             @endforeach
 
-            <div class="hidden md:block my-2 border-t border-white/15"></div>
+            <div class="my-2 border-t border-white/15"></div>
 
-            <a href="{{ route('home') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg whitespace-nowrap text-white/80 hover:bg-white/10 hover:text-gold">
+            <a href="{{ route('home') }}" class="flex items-center gap-3 px-3 py-3 lg:py-2 rounded-lg whitespace-nowrap text-white/80 hover:bg-white/10 hover:text-gold">
                 <i data-lucide="globe" class="w-4 h-4"></i>Lihat Website
             </a>
             <form method="POST" action="{{ route('logout') }}">@csrf
-                <button class="w-full flex items-center gap-2 text-left px-3 py-2 rounded-lg whitespace-nowrap text-white/80 hover:bg-white/10 hover:text-gold">
+                <button class="w-full flex items-center gap-3 text-left px-3 py-3 lg:py-2 rounded-lg whitespace-nowrap text-white/80 hover:bg-white/10 hover:text-gold">
                     <i data-lucide="log-out" class="w-4 h-4"></i>Keluar
                 </button>
             </form>
@@ -157,7 +183,7 @@
     </aside>
 
     {{-- KONTEN --}}
-    <main class="flex-1 p-4 md:p-8 min-w-0 bg-gradient-to-br from-ink via-ink to-black">
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 min-w-0 bg-gradient-to-br from-ink via-ink to-black">
         <div class="no-print">@include('partials.flash')</div>
         @yield('content')
     </main>
@@ -165,6 +191,31 @@
 
 <script src="https://unpkg.com/lucide@latest"></script>
 <script>lucide.createIcons();</script>
+<script>
+(function () {
+    var drawer = document.getElementById('panel-drawer');
+    var backdrop = document.getElementById('drawer-backdrop');
+    var openBtn = document.getElementById('drawer-open');
+    var closeBtn = document.getElementById('drawer-close');
+    if (!drawer || !openBtn) return;
+    var desktop = window.matchMedia('(min-width: 1024px)');
+
+    function setOpen(open) {
+        drawer.classList.toggle('-translate-x-full', !open);
+        backdrop.classList.toggle('hidden', !open);
+        document.body.classList.toggle('overflow-hidden', open);
+        openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) { var first = drawer.querySelector('a'); if (first) first.focus({ preventScroll: true }); }
+    }
+
+    openBtn.addEventListener('click', function () { setOpen(true); });
+    if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); openBtn.focus(); });
+    backdrop.addEventListener('click', function () { setOpen(false); });
+    drawer.addEventListener('click', function (e) { if (e.target.closest('a') && !desktop.matches) setOpen(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setOpen(false); } });
+    desktop.addEventListener('change', function (e) { if (e.matches) setOpen(false); });
+})();
+</script>
 @stack('scripts')
 </body>
 </html>

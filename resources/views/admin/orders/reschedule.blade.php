@@ -1,9 +1,9 @@
 @extends('layouts.panel')
 @section('title', 'Jadwalkan Ulang')
 @section('content')
-<div class="flex items-center gap-3 mb-4">
-    <a href="{{ route('admin.orders.show', $booking) }}" class="text-sm text-stone-500 hover:text-brand">&larr; Detail pesanan</a>
-    <h1 class="text-2xl font-bold">Jadwalkan Ulang {{ $booking->code }}</h1>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
+    <a href="{{ route('admin.orders.show', $booking) }}" class="inline-flex items-center min-h-[44px] text-sm text-stone-500 hover:text-brand">&larr; Detail pesanan</a>
+    <h1 class="text-xl sm:text-2xl font-bold">Jadwalkan Ulang {{ $booking->code }}</h1>
 </div>
 <form method="POST" action="{{ route('admin.orders.reschedule.store', $booking) }}" id="resched-app" data-slots-url="{{ route('slots.json') }}"
       class="bg-white border border-stone-200 rounded-lg p-4 max-w-2xl">
@@ -11,9 +11,9 @@
     <p class="text-sm mb-4">Pelanggan: <span class="font-semibold">{{ $booking->user->name }}</span><br>
         Jadwal saat ini: <span class="font-semibold">{{ tgl($booking->slot->date, 'l, d F Y') }}, {{ $booking->slot->label }}</span></p>
     <label class="block text-sm font-semibold mb-1">Tanggal baru</label>
-    <input type="date" id="date" min="{{ $minDate }}" max="{{ $maxDate }}" class="border border-stone-300 rounded px-3 py-2">
+    <input type="date" id="date" min="{{ $minDate }}" max="{{ $maxDate }}" class="w-full sm:w-auto border border-stone-300 rounded px-3 py-2">
     <div id="slots" class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-    <button class="mt-5 px-5 py-2 rounded bg-brand text-white font-semibold">Simpan Jadwal Baru</button>
+    <button class="mt-5 w-full sm:w-auto px-5 py-2.5 rounded bg-brand text-white font-semibold">Simpan Jadwal Baru</button>
 </form>
 @endsection
 

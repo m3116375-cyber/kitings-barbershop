@@ -8,7 +8,7 @@
 @php $p = $booking->payment; @endphp
 
 {{-- Judul halaman --}}
-<section class="pt-10 pb-6">
+<section class="pt-6 sm:pt-10 pb-4 sm:pb-6">
     <div class="flex flex-wrap items-center gap-3">
         <h1 class="font-serif font-bold text-3xl md:text-4xl">
             Detail <span class="text-gold">Pesanan</span>
@@ -25,7 +25,7 @@
     </p>
 
     <a href="{{ route('orders.index') }}"
-       class="inline-block mt-3 text-sm text-white/60 hover:text-gold">
+       class="inline-flex items-center min-h-[44px] mt-1 text-sm text-white/60 hover:text-gold">
         &larr; Kembali ke Riwayat Pesanan
     </a>
 </section>
@@ -33,10 +33,10 @@
 <div id="order-app"
      data-check-url="{{ route('orders.check', $booking) }}"
      data-csrf="{{ csrf_token() }}"
-     class="grid md:grid-cols-2 gap-6">
+     class="grid md:grid-cols-2 gap-4 sm:gap-6">
 
     {{-- Rincian Pesanan --}}
-    <section class="reveal bg-black/60 backdrop-blur border border-white/15 rounded-xl p-5">
+    <section class="reveal bg-black/60 backdrop-blur border border-white/15 rounded-xl p-4 sm:p-5">
         <h2 class="font-serif text-xl font-semibold border-l-4 border-gold pl-3 mb-4">
             Rincian Pesanan
         </h2>
@@ -52,7 +52,7 @@
     </section>
 
     {{-- Informasi Pembayaran --}}
-    <section class="reveal bg-black/60 backdrop-blur border border-white/15 rounded-xl p-5">
+    <section class="reveal bg-black/60 backdrop-blur border border-white/15 rounded-xl p-4 sm:p-5">
         <h2 class="font-serif text-xl font-semibold border-l-4 border-gold pl-3 mb-4">
             Informasi Pembayaran
         </h2>
@@ -60,7 +60,7 @@
         <div class="text-sm space-y-3">
             <div class="flex justify-between gap-3">
                 <span class="text-white/60">Metode Pembayaran</span>
-                <span class="font-semibold text-right">
+                <span class="font-semibold text-right min-w-0">
                     {{ $p->method_label }}
                 </span>
             </div>
@@ -118,7 +118,7 @@
                 @csrf
 
                 <button type="submit"
-                        class="text-sm text-red-400 hover:text-red-300 hover:underline">
+                        class="inline-flex items-center min-h-[44px] text-sm text-red-400 hover:text-red-300 hover:underline">
                     Batalkan Pesanan
                 </button>
             </form>
