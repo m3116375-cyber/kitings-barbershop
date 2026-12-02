@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 
 class AuthController extends Controller
 {
@@ -20,14 +22,20 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withInput($request->only('email'))
                 ->withErrors(['email' => 'E-mail atau password salah.']);
         }
 
         $request->session()->regenerate();
 
-        return redirect()->intended(Auth::user()->homeUrl());
+        $user = Auth::user();
+
+        if ($user->isPelanggan() && !$user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
+
+        return redirect()->intended($user->homeUrl());
     }
 
     public function showRegister()
@@ -44,17 +52,54 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $user = User::create($data + ['role' => User::ROLE_PELANGGAN]);
+        $user = User::create($data + [
+            'role' => User::ROLE_PELANGGAN,
+        ]);
+
+        event(new Registered($user));
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('booking.create')->with('success', 'Registrasi berhasil. Silakan lakukan booking pertama Anda.');
+        return redirect()->route('verification.notice')
+            ->with('success', 'Registrasi berhasil. Silakan periksa email untuk verifikasi akun.');
+    }
+
+    public function verifyNotice(Request $request)
+    {
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect($request->user()->homeUrl());
+        }
+
+        return view('auth.verify-email');
+    }
+
+    public function verifyEmail(EmailVerificationRequest $request)
+    {
+        $request->fulfill();
+
+        return redirect($request->user()->homeUrl())
+            ->with('success', 'E-mail berhasil diverifikasi. Selamat datang!');
+    }
+
+    public function resendVerification(Request $request)
+    {
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect($request->user()->homeUrl());
+        }
+
+        $request->user()->sendEmailVerificationNotification();
+
+        return back()->with(
+            'success',
+            'Tautan verifikasi baru telah dikirim ke ' . $request->user()->email . '.'
+        );
     }
 
     public function logout(Request $request)
     {
         Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

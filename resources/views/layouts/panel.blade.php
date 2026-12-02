@@ -109,6 +109,7 @@
     @include('partials.responsive')
     @stack('head')
 </head>
+
 @php
     $role = auth()->user()->role;
     $menu = $role === 'admin'
@@ -123,7 +124,11 @@
             ['Dashboard', 'owner.dashboard', route('owner.dashboard'), 'layout-dashboard'],
             ['Laporan', 'owner.reports*', route('owner.reports'), 'chart-column'],
         ];
+
+    // Menu pengaturan akun untuk admin dan owner
+    $menu[] = ['Pengaturan Akun', 'account.*', route('account.edit'), 'settings'];
 @endphp
+
 <body class="panel-site font-sans text-white bg-ink min-h-screen">
 
 {{-- TOP BAR (tablet & ponsel): tombol drawer --}}

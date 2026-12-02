@@ -7,7 +7,6 @@ use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
 {
-    /** Password semua akun contoh: "password" -- WAJIB diganti sebelum dipakai sungguhan. */
     public function run(): void
     {
         $users = [
@@ -19,7 +18,13 @@ class UserSeeder extends Seeder
         foreach ($users as [$name, $email, $phone, $role]) {
             User::updateOrCreate(
                 ['email' => $email],
-                ['name' => $name, 'phone' => $phone, 'role' => $role, 'password' => 'password']
+                [
+                    'name' => $name,
+                    'phone' => $phone,
+                    'role' => $role,
+                    'password' => 'password',
+                    'email_verified_at' => now(),
+                ]
             );
         }
     }

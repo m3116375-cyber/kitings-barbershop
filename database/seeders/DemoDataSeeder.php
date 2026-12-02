@@ -17,7 +17,16 @@ class DemoDataSeeder extends Seeder
     public function run(): void
     {
         foreach ([['Budi Santoso', 'budi@kitings.test'], ['Citra Lestari', 'citra@kitings.test'], ['Dimas Saputra', 'dimas@kitings.test'], ['Eko Wijaya', 'eko@kitings.test']] as $i => [$name, $email]) {
-            User::updateOrCreate(['email' => $email], ['name' => $name, 'phone' => '08130000000' . $i, 'role' => User::ROLE_PELANGGAN, 'password' => 'password']);
+            User::updateOrCreate(
+                ['email' => $email],
+                [
+                    'name' => $name,
+                    'phone' => '08130000000' . $i,
+                    'role' => User::ROLE_PELANGGAN,
+                    'password' => 'password',
+                    'email_verified_at' => now(),
+                ]
+            );
         }
 
         $customers = User::where('role', User::ROLE_PELANGGAN)->get();
