@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
-use App\Models\Booking;
 use App\Models\Payment;
 use App\Models\Service;
 use App\Models\Slot;
@@ -59,7 +58,7 @@ class ReportController extends Controller
     {
         $f = $this->filters($request);
         $rows = $this->query($reports, $f)->get();
-        $filename = 'laporan-kitings-' . $f['from'] . '_sd_' . $f['to'] . '.csv';
+        $filename = 'laporan-kitings-'.$f['from'].'_sd_'.$f['to'].'.csv';
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
@@ -76,7 +75,7 @@ class ReportController extends Controller
                     jam($b->slot->start_time),
                     $b->user->name,
                     $b->bookingServices->pluck('service.name')->implode(', '),
-                    $b->bookingProducts->map(fn ($p) => $p->product->name . ' x' . $p->qty)->implode(', '),
+                    $b->bookingProducts->map(fn ($p) => $p->product->name.' x'.$p->qty)->implode(', '),
                     $b->payment->method_label ?? '-',
                     $b->status_label,
                     $b->payment->status_label ?? '-',

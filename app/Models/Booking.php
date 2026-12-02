@@ -10,9 +10,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Booking extends Model
 {
     public const MENUNGGU = 'menunggu';
+
     public const DIKONFIRMASI = 'dikonfirmasi';
+
     public const DILAYANI = 'sedang_dilayani';
+
     public const SELESAI = 'selesai';
+
     public const DIBATALKAN = 'dibatalkan';
 
     public const STATUSES = [

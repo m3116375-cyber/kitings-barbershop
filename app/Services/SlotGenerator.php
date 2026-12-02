@@ -21,8 +21,8 @@ class SlotGenerator
         $hour = OperatingHour::where('day_of_week', $d->dayOfWeek)->first();
 
         if ($hour && $hour->is_open) {
-            $cursor = Carbon::parse($dateStr . ' ' . $hour->open_time);
-            $close = Carbon::parse($dateStr . ' ' . $hour->close_time);
+            $cursor = Carbon::parse($dateStr.' '.$hour->open_time);
+            $close = Carbon::parse($dateStr.' '.$hour->close_time);
             $duration = max(5, (int) $hour->slot_duration);
 
             while ($cursor->copy()->addMinutes($duration)->lte($close)) {

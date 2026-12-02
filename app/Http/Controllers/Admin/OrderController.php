@@ -44,7 +44,7 @@ class OrderController extends Controller
     /** Majukan status: dikonfirmasi / sedang_dilayani / selesai. */
     public function status(Request $request, Booking $booking, BookingManager $manager)
     {
-        $data = $request->validate(['to' => ['required', 'in:' . implode(',', [Booking::DIKONFIRMASI, Booking::DILAYANI, Booking::SELESAI])]]);
+        $data = $request->validate(['to' => ['required', 'in:'.implode(',', [Booking::DIKONFIRMASI, Booking::DILAYANI, Booking::SELESAI])]]);
 
         try {
             $manager->advance($booking, $data['to']);
@@ -52,7 +52,7 @@ class OrderController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Status pesanan ' . $booking->code . ' diperbarui.');
+        return back()->with('success', 'Status pesanan '.$booking->code.' diperbarui.');
     }
 
     public function cancel(Booking $booking, BookingManager $manager)
@@ -65,7 +65,7 @@ class OrderController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        $msg = 'Pesanan ' . $booking->code . ' dibatalkan dan kapasitas slot dikembalikan.';
+        $msg = 'Pesanan '.$booking->code.' dibatalkan dan kapasitas slot dikembalikan.';
         if ($wasPaid) {
             $msg .= ' PERHATIAN: pesanan ini sudah dibayar lunas, lakukan refund secara manual (lewat dashboard Midtrans atau tunai).';
         }
@@ -81,7 +81,7 @@ class OrderController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Pembayaran COD ' . $booking->code . ' dicatat lunas.');
+        return back()->with('success', 'Pembayaran COD '.$booking->code.' dicatat lunas.');
     }
 
     public function rescheduleForm(Booking $booking)

@@ -26,8 +26,8 @@ class BookingManager
     ];
 
     /**
-     * @param array<int,int>        $serviceIds id layanan yang dipilih
-     * @param array<int|string,int> $products   [product_id => qty]
+     * @param  array<int,int>  $serviceIds  id layanan yang dipilih
+     * @param  array<int|string,int>  $products  [product_id => qty]
      */
     public function create(User $user, array $serviceIds, int $slotId, array $products = [], ?string $notes = null): Booking
     {
@@ -71,7 +71,7 @@ class BookingManager
                 'total' => $total,
                 'notes' => $notes,
             ]);
-            $booking->update(['code' => 'BK-' . str_pad((string) $booking->id, 5, '0', STR_PAD_LEFT)]);
+            $booking->update(['code' => 'BK-'.str_pad((string) $booking->id, 5, '0', STR_PAD_LEFT)]);
 
             foreach ($services as $service) {
                 $booking->bookingServices()->create(['service_id' => $service->id, 'price' => $service->price]);
@@ -104,9 +104,9 @@ class BookingManager
             throw new BookingException('Tanggal slot sudah lewat.');
         }
         if ($date->gt($today->copy()->addDays(config('kitings.max_days_ahead')))) {
-            throw new BookingException('Booking hanya dapat dilakukan maksimal ' . config('kitings.max_days_ahead') . ' hari ke depan.');
+            throw new BookingException('Booking hanya dapat dilakukan maksimal '.config('kitings.max_days_ahead').' hari ke depan.');
         }
-        if ($date->isSameDay($today) && Carbon::parse($slot->date . ' ' . $slot->start_time)->lte(now())) {
+        if ($date->isSameDay($today) && Carbon::parse($slot->date.' '.$slot->start_time)->lte(now())) {
             throw new BookingException('Jam slot ini sudah lewat. Silakan pilih slot berikutnya.');
         }
     }

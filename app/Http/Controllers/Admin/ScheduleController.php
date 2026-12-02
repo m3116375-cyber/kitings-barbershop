@@ -40,15 +40,15 @@ class ScheduleController extends Controller
 
         foreach ($request->input('hours') as $day => $row) {
             if (($row['is_open'] ?? '0') == '1' && $row['close_time'] <= $row['open_time']) {
-                return back()->withInput()->with('error', 'Jam tutup harus lebih besar dari jam buka (' . OperatingHour::DAYS[(int) $day] . ').');
+                return back()->withInput()->with('error', 'Jam tutup harus lebih besar dari jam buka ('.OperatingHour::DAYS[(int) $day].').');
             }
         }
 
         foreach ($request->input('hours') as $day => $row) {
             OperatingHour::where('day_of_week', (int) $day)->update([
                 'is_open' => ($row['is_open'] ?? '0') == '1',
-                'open_time' => $row['open_time'] . ':00',
-                'close_time' => $row['close_time'] . ':00',
+                'open_time' => $row['open_time'].':00',
+                'close_time' => $row['close_time'].':00',
                 'slot_duration' => (int) $row['slot_duration'],
                 'capacity' => (int) $row['capacity'],
             ]);
@@ -60,13 +60,13 @@ class ScheduleController extends Controller
     public function updateSlot(Request $request, Slot $slot)
     {
         $data = $request->validate([
-            'capacity' => ['required', 'integer', 'min:' . max(1, $slot->booked_count), 'max:50'],
+            'capacity' => ['required', 'integer', 'min:'.max(1, $slot->booked_count), 'max:50'],
         ], [
-            'capacity.min' => 'Kapasitas tidak boleh lebih kecil dari jumlah pelanggan yang sudah booking (' . $slot->booked_count . ').',
+            'capacity.min' => 'Kapasitas tidak boleh lebih kecil dari jumlah pelanggan yang sudah booking ('.$slot->booked_count.').',
         ]);
 
         $slot->update(['capacity' => $data['capacity'], 'is_closed' => $request->boolean('is_closed')]);
 
-        return back()->with('success', 'Slot ' . $slot->label . ' diperbarui.');
+        return back()->with('success', 'Slot '.$slot->label.' diperbarui.');
     }
 }

@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,51 +32,45 @@
 <body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col">
 
     <!-- NAVBAR FIXED GLOBAL -->
-    <header class="fixed top-0 left-0 right-0 z-50
+    <header
+        class="fixed top-0 left-0 right-0 z-50
                    w-full bg-black/90 backdrop-blur-md
                    border-b border-white/10 text-white">
 
-        <div class="max-w-6xl mx-auto px-4 sm:px-5 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div
+            class="max-w-6xl mx-auto px-4 sm:px-5 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 
-            <a href="{{ route('home') }}"
-               class="font-bold tracking-wide text-amber-400">
+            <a href="{{ route('home') }}" class="font-bold tracking-wide text-amber-400">
                 KITING'S BARBERSHOP
             </a>
 
             <nav class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
 
-                <a href="{{ route('home') }}"
-                   class="hover:text-amber-400">
+                <a href="{{ route('home') }}" class="hover:text-amber-400">
                     Beranda
                 </a>
 
-                <a href="{{ route('catalog') }}"
-                   class="hover:text-amber-400">
+                <a href="{{ route('catalog') }}" class="hover:text-amber-400">
                     Layanan &amp; Produk
                 </a>
 
                 @auth
                     {{-- Menu pengguna --}}
                     <a href="{{ route('logout') }}"
-                       onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
-                       class="hover:text-amber-400">
+                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+                        class="hover:text-amber-400">
                         Logout
                     </a>
 
-                    <form id="logout-form"
-                          action="{{ route('logout') }}"
-                          method="POST"
-                          class="hidden">
+                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
                         @csrf
                     </form>
                 @else
-                    <a href="{{ route('login') }}"
-                       class="hover:text-amber-400">
+                    <a href="{{ route('login') }}" class="hover:text-amber-400">
                         Login
                     </a>
 
-                    <a href="{{ route('register') }}"
-                       class="hover:text-amber-400">
+                    <a href="{{ route('register') }}" class="hover:text-amber-400">
                         Daftar
                     </a>
                 @endauth
@@ -105,4 +99,5 @@
     @stack('scripts')
 
 </body>
+
 </html>

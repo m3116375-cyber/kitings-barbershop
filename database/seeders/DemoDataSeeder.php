@@ -21,7 +21,7 @@ class DemoDataSeeder extends Seeder
                 ['email' => $email],
                 [
                     'name' => $name,
-                    'phone' => '08130000000' . $i,
+                    'phone' => '08130000000'.$i,
                     'role' => User::ROLE_PELANGGAN,
                     'password' => 'password',
                     'email_verified_at' => now(),
@@ -57,9 +57,9 @@ class DemoDataSeeder extends Seeder
                     'status' => $cancelled ? Booking::DIBATALKAN : Booking::SELESAI,
                     'total' => 0,
                 ]);
-                $booking->created_at = $booking->updated_at = $date . ' 08:00:00';
+                $booking->created_at = $booking->updated_at = $date.' 08:00:00';
                 $booking->save();
-                $booking->update(['code' => 'BK-' . str_pad((string) $booking->id, 5, '0', STR_PAD_LEFT)]);
+                $booking->update(['code' => 'BK-'.str_pad((string) $booking->id, 5, '0', STR_PAD_LEFT)]);
 
                 foreach ($picked as $s) {
                     $booking->bookingServices()->create(['service_id' => $s->id, 'price' => $s->price]);
@@ -77,7 +77,7 @@ class DemoDataSeeder extends Seeder
                     'method' => $cancelled ? null : $method,
                     'status' => $cancelled ? Payment::DIBATALKAN : Payment::LUNAS,
                     'amount' => $total,
-                    'paid_at' => $cancelled ? null : $date . ' ' . sprintf('%02d:%02d:00', mt_rand(10, 20), mt_rand(0, 59)),
+                    'paid_at' => $cancelled ? null : $date.' '.sprintf('%02d:%02d:00', mt_rand(10, 20), mt_rand(0, 59)),
                 ]);
 
                 if (! $cancelled) {

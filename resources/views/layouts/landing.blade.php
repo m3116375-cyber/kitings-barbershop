@@ -10,7 +10,9 @@
     <title>@yield('title', 'Beranda') | {{ config('app.name') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -135,7 +137,10 @@
 
             {{-- NAVBAR --}}
             @php
-                $navLinks = [['Beranda', route('home'), request()->routeIs('home')], ['Layanan & Produk', route('catalog'), request()->routeIs('catalog')]];
+                $navLinks = [
+                    ['Beranda', route('home'), request()->routeIs('home')],
+                    ['Layanan & Produk', route('catalog'), request()->routeIs('catalog')],
+                ];
                 if (auth()->check()) {
                     if (auth()->user()->isPelanggan()) {
                         $navLinks[] = ['Booking', route('booking.create'), request()->routeIs('booking.*')];
@@ -143,6 +148,8 @@
                     } else {
                         $navLinks[] = ['Panel ' . ucfirst(auth()->user()->role), auth()->user()->homeUrl(), false];
                     }
+                    
+                    $navLinks[] = ['Akun', route('account.edit'), request()->routeIs('account.*')];
                 }
             @endphp
             <header data-site-header class="sticky top-0 z-50 bg-black/70 backdrop-blur border-b border-white/15">
@@ -170,43 +177,42 @@
 
                         @auth
 
-                        @if(auth()->user()->isPelanggan())
+                            @if (auth()->user()->isPelanggan())
+                                <a href="{{ route('booking.create') }}" class="hover:text-gold">
+                                    Booking
+                                </a>
 
-                        <a href="{{ route('booking.create') }}" class="hover:text-gold">
-                            Booking
-                        </a>
+                                <a href="{{ route('orders.index') }}" class="hover:text-gold">
+                                    Pesanan Saya
+                                </a>
+                            @else
+                                <a href="{{ auth()->user()->homeUrl() }}" class="hover:text-gold">
+                                    Panel {{ ucfirst(auth()->user()->role) }}
+                                </a>
+                            @endif
 
-                        <a href="{{ route('orders.index') }}" class="hover:text-gold">
-                            Pesanan Saya
-                        </a>
-
+                      
+                                <a href="{{ route('account.edit') }}" class="hover:text-gold">
+                                    Akun
+                                </a>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    
+                                    <button
+                                    class="px-4 py-1.5 rounded-full border border-gold text-gold hover:bg-gold hover:text-black">
+                                    Keluar
+                                </button>
+                            </form>
                         @else
+                            <a href="{{ route('login') }}"
+                                class="px-4 py-1.5 rounded-full border border-white/70 hover:border-gold hover:text-gold">
+                                Login
+                            </a>
 
-                        <a href="{{ auth()->user()->homeUrl() }}" class="hover:text-gold">
-                            Panel {{ ucfirst(auth()->user()->role) }}
-                        </a>
-
-                        @endif
-
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <button class="px-4 py-1.5 rounded-full border border-gold text-gold hover:bg-gold hover:text-black">
-                                Keluar
-                            </button>
-                        </form>
-
-                        @else
-
-                        <a href="{{ route('login') }}"
-                            class="px-4 py-1.5 rounded-full border border-white/70 hover:border-gold hover:text-gold">
-                            Login
-                        </a>
-
-                        <a href="{{ route('register') }}"
-                            class="px-4 py-1.5 rounded-full bg-gold text-black font-semibold hover:opacity-90">
-                            Daftar
-                        </a>
+                            <a href="{{ route('register') }}"
+                                class="px-4 py-1.5 rounded-full bg-gold text-black font-semibold hover:opacity-90">
+                                Daftar
+                            </a>
 
                         @endauth
 
@@ -216,18 +222,30 @@
                     <button type="button" id="nav-toggle"
                         class="lg:hidden shrink-0 inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-lg text-white hover:text-gold hover:bg-white/10"
                         aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu">
-                        <svg data-icon="open" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-                        <svg data-icon="close" class="hidden" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+                        <svg data-icon="open" xmlns="http://www.w3.org/2000/svg" width="26" height="26"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" y1="7" x2="20" y2="7" />
+                            <line x1="4" y1="12" x2="20" y2="12" />
+                            <line x1="4" y1="17" x2="20" y2="17" />
+                        </svg>
+                        <svg data-icon="close" class="hidden" xmlns="http://www.w3.org/2000/svg" width="26"
+                            height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                        </svg>
                     </button>
 
                 </div>
 
                 {{-- Menu ponsel (dropdown) --}}
-                <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 bg-black/95 max-h-[calc(100svh-4rem)] overflow-y-auto">
+                <div id="mobile-menu"
+                    class="hidden lg:hidden border-t border-white/10 bg-black/95 max-h-[calc(100svh-4rem)] overflow-y-auto">
                     <nav class="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-1" aria-label="Menu ponsel">
-                        @foreach($navLinks as [$label, $url, $active])
-                            <a href="{{ $url }}" @if($active) aria-current="page" @endif
-                               class="flex items-center min-h-[48px] px-3 rounded-lg text-base {{ $active ? 'bg-gold/15 text-gold font-semibold' : 'text-white/90 hover:bg-white/10 hover:text-gold' }}">
+                        @foreach ($navLinks as [$label, $url, $active])
+                            <a href="{{ $url }}" @if ($active) aria-current="page" @endif
+                                class="flex items-center min-h-[48px] px-3 rounded-lg text-base {{ $active ? 'bg-gold/15 text-gold font-semibold' : 'text-white/90 hover:bg-white/10 hover:text-gold' }}">
                                 {{ $label }}
                             </a>
                         @endforeach
@@ -236,14 +254,17 @@
                             @auth
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button class="w-full min-h-[48px] rounded-full border border-gold text-gold font-semibold hover:bg-gold hover:text-black">
+                                    <button
+                                        class="w-full min-h-[48px] rounded-full border border-gold text-gold font-semibold hover:bg-gold hover:text-black">
                                         Keluar
                                     </button>
                                 </form>
                             @else
                                 <div class="grid grid-cols-2 gap-3">
-                                    <a href="{{ route('login') }}" class="flex items-center justify-center min-h-[48px] rounded-full border border-white/70 hover:border-gold hover:text-gold">Login</a>
-                                    <a href="{{ route('register') }}" class="flex items-center justify-center min-h-[48px] rounded-full bg-gold text-black font-semibold hover:opacity-90">Daftar</a>
+                                    <a href="{{ route('login') }}"
+                                        class="flex items-center justify-center min-h-[48px] rounded-full border border-white/70 hover:border-gold hover:text-gold">Login</a>
+                                    <a href="{{ route('register') }}"
+                                        class="flex items-center justify-center min-h-[48px] rounded-full bg-gold text-black font-semibold hover:opacity-90">Daftar</a>
                                 </div>
                             @endauth
                         </div>
@@ -268,9 +289,8 @@
         lucide.createIcons();
     </script>
 
-
     <script>
-        (function () {
+        (function() {
             var btn = document.getElementById('nav-toggle');
             var menu = document.getElementById('mobile-menu');
             if (!btn || !menu) return;
@@ -283,13 +303,16 @@
                 btn.querySelector('[data-icon="close"]').classList.toggle('hidden', !open);
             }
 
-            btn.addEventListener('click', function () {
+            btn.addEventListener('click', function() {
                 setOpen(btn.getAttribute('aria-expanded') !== 'true');
             });
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); }
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+                    setOpen(false);
+                    btn.focus();
+                }
             });
-            window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) {
+            window.matchMedia('(min-width: 1024px)').addEventListener('change', function(e) {
                 if (e.matches) setOpen(false);
             });
         })();

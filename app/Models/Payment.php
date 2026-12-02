@@ -8,12 +8,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Payment extends Model
 {
     public const BELUM = 'belum_dibayar';
+
     public const LUNAS = 'lunas';
+
     public const GAGAL = 'gagal';
+
     public const KEDALUWARSA = 'kedaluwarsa';
+
     public const DIBATALKAN = 'dibatalkan';
 
     public const METHOD_MIDTRANS = 'midtrans';
+
     public const METHOD_COD = 'cod';
 
     public const STATUSES = [

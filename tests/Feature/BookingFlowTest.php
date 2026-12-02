@@ -9,7 +9,6 @@ use App\Models\Product;
 use App\Models\Service;
 use App\Models\User;
 use App\Services\BookingManager;
-use App\Services\MidtransService;
 use App\Services\SlotGenerator;
 use Database\Seeders\MasterDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -90,16 +89,16 @@ class BookingFlowTest extends TestCase
         $slot = SlotGenerator::ensureForDate(now()->addDay()->toDateString())->first();
         $booking = app(BookingManager::class)->create($this->user(), [Service::first()->id], $slot->id);
         $payment = $booking->payment;
-        $payment->update(['method' => Payment::METHOD_MIDTRANS, 'midtrans_order_id' => $booking->code . '-TEST']);
+        $payment->update(['method' => Payment::METHOD_MIDTRANS, 'midtrans_order_id' => $booking->code.'-TEST']);
 
         $payload = [
-            'order_id' => $booking->code . '-TEST',
+            'order_id' => $booking->code.'-TEST',
             'status_code' => '200',
-            'gross_amount' => $payment->amount . '.00',
+            'gross_amount' => $payment->amount.'.00',
             'transaction_status' => 'settlement',
             'fraud_status' => 'accept',
         ];
-        $payload['signature_key'] = hash('sha512', $payload['order_id'] . $payload['status_code'] . $payload['gross_amount'] . 'SB-Mid-server-TEST');
+        $payload['signature_key'] = hash('sha512', $payload['order_id'].$payload['status_code'].$payload['gross_amount'].'SB-Mid-server-TEST');
 
         $this->postJson('/midtrans/notification', $payload)->assertOk();
         $this->assertEquals(Payment::LUNAS, $payment->fresh()->status);

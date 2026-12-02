@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
@@ -22,7 +22,7 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withInput($request->only('email'))
                 ->withErrors(['email' => 'E-mail atau password salah.']);
         }
@@ -31,7 +31,7 @@ class AuthController extends Controller
 
         $user = Auth::user();
 
-        if ($user->isPelanggan() && !$user->hasVerifiedEmail()) {
+        if ($user->isPelanggan() && ! $user->hasVerifiedEmail()) {
             return redirect()->route('verification.notice');
         }
 
@@ -92,7 +92,7 @@ class AuthController extends Controller
 
         return back()->with(
             'success',
-            'Tautan verifikasi baru telah dikirim ke ' . $request->user()->email . '.'
+            'Tautan verifikasi baru telah dikirim ke '.$request->user()->email.'.'
         );
     }
 

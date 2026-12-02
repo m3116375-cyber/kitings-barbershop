@@ -38,5 +38,4 @@ class AccountController extends Controller
 
         return back()->with('success', 'Password berhasil diganti.');
     }
-    
 }

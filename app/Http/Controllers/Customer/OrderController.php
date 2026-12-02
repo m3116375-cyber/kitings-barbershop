@@ -62,7 +62,7 @@ class OrderController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('orders.index')->with('success', 'Pesanan ' . $booking->code . ' berhasil dibatalkan.');
+        return redirect()->route('orders.index')->with('success', 'Pesanan '.$booking->code.' berhasil dibatalkan.');
     }
 
     /** AJAX: buat Snap token Midtrans. */
@@ -114,7 +114,7 @@ class OrderController extends Controller
     public function check(Booking $booking, MidtransService $midtrans)
     {
         \Log::info('TOMBOL CEK PEMBAYARAN TERPANGGIL');
-        
+
         $booking = $this->own($booking);
         $payment = $booking->payment;
 

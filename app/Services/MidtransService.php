@@ -6,6 +6,7 @@ use App\Exceptions\BookingException;
 use App\Models\Booking;
 use App\Models\Payment;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
@@ -68,14 +69,14 @@ class MidtransService
         }
 
         $booking = $payment->booking()->with(['user', 'bookingServices.service', 'bookingProducts.product'])->first();
-        $orderId = $booking->code . '-' . now()->format('ymdHis');
+        $orderId = $booking->code.'-'.now()->format('ymdHis');
 
         $items = [];
         foreach ($booking->bookingServices as $row) {
-            $items[] = ['id' => 'S' . $row->service_id, 'price' => (int) $row->price, 'quantity' => 1, 'name' => Str::limit($row->service->name, 50, '')];
+            $items[] = ['id' => 'S'.$row->service_id, 'price' => (int) $row->price, 'quantity' => 1, 'name' => Str::limit($row->service->name, 50, '')];
         }
         foreach ($booking->bookingProducts as $row) {
-            $items[] = ['id' => 'P' . $row->product_id, 'price' => (int) $row->price, 'quantity' => (int) $row->qty, 'name' => Str::limit($row->product->name, 50, '')];
+            $items[] = ['id' => 'P'.$row->product_id, 'price' => (int) $row->price, 'quantity' => (int) $row->qty, 'name' => Str::limit($row->product->name, 50, '')];
         }
 
         $params = [
@@ -92,14 +93,14 @@ class MidtransService
 
         $response = Http::withBasicAuth((string) $this->serverKey(), '')
             ->acceptJson()->asJson()->timeout(20)
-            ->post($this->snapApi() . '/transactions', $params);
+            ->post($this->snapApi().'/transactions', $params);
 
         if ($response->failed()) {
-            $msg = $response->json('error_messages.0') ?? ('HTTP ' . $response->status());
+            $msg = $response->json('error_messages.0') ?? ('HTTP '.$response->status());
             if ($response->status() === 401) {
                 $msg = 'Server Key Midtrans salah atau tidak cocok dengan mode sandbox/production.';
             }
-            throw new BookingException('Gagal membuat transaksi Midtrans: ' . $msg);
+            throw new BookingException('Gagal membuat transaksi Midtrans: '.$msg);
         }
 
         $token = $response->json('token');
@@ -119,47 +120,46 @@ class MidtransService
     }
 
     /** Tanya status transaksi langsung ke Midtrans (dipakai saat webhook belum/tidak sampai, mis. di localhost). */
-    
     public function fetchStatus(string $orderId): ?array
     {
-    $response = Http::withBasicAuth((string) $this->serverKey(), '')
-        ->acceptJson()
-        ->timeout(15)
-        ->get($this->coreApi() . '/' . $orderId . '/status');
+        $response = Http::withBasicAuth((string) $this->serverKey(), '')
+            ->acceptJson()
+            ->timeout(15)
+            ->get($this->coreApi().'/'.$orderId.'/status');
 
-    if ($response->failed()) {
-        \Illuminate\Support\Facades\Log::error('Midtrans gagal mengambil status transaksi', [
+        if ($response->failed()) {
+            Log::error('Midtrans gagal mengambil status transaksi', [
+                'order_id' => $orderId,
+                'http_status' => $response->status(),
+                'response' => $response->body(),
+            ]);
+
+            return null;
+        }
+
+        $data = $response->json();
+
+        if (($data['status_code'] ?? null) === '404') {
+            Log::warning('Transaksi tidak ditemukan di Midtrans', [
+                'order_id' => $orderId,
+                'response' => $data,
+            ]);
+
+            return null;
+        }
+
+        Log::info('Status transaksi berhasil diperiksa', [
             'order_id' => $orderId,
-            'http_status' => $response->status(),
-            'response' => $response->body(),
+            'transaction_status' => $data['transaction_status'] ?? null,
         ]);
 
-        return null;
-    }
-
-    $data = $response->json();
-
-    if (($data['status_code'] ?? null) === '404') {
-        \Illuminate\Support\Facades\Log::warning('Transaksi tidak ditemukan di Midtrans', [
-            'order_id' => $orderId,
-            'response' => $data,
-        ]);
-
-        return null;
-    }
-
-    \Illuminate\Support\Facades\Log::info('Status transaksi berhasil diperiksa', [
-        'order_id' => $orderId,
-        'transaction_status' => $data['transaction_status'] ?? null,
-    ]);
-
-    return $data;
+        return $data;
     }
 
     /** Validasi tanda tangan notifikasi: SHA512(order_id + status_code + gross_amount + ServerKey). */
     public function verifySignature(array $data): bool
     {
-        $expected = hash('sha512', ($data['order_id'] ?? '') . ($data['status_code'] ?? '') . ($data['gross_amount'] ?? '') . $this->serverKey());
+        $expected = hash('sha512', ($data['order_id'] ?? '').($data['status_code'] ?? '').($data['gross_amount'] ?? '').$this->serverKey());
 
         return hash_equals($expected, (string) ($data['signature_key'] ?? ''));
     }

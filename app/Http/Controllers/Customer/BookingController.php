@@ -42,7 +42,7 @@ class BookingController extends Controller
         }
 
         $slots = SlotGenerator::ensureForDate($date)->map(function (Slot $s) use ($date) {
-            $past = $date->isToday() && Carbon::parse($s->date . ' ' . $s->start_time)->lte(now());
+            $past = $date->isToday() && Carbon::parse($s->date.' '.$s->start_time)->lte(now());
             $available = ! $s->is_closed && $s->remaining > 0 && ! $past;
 
             return [
@@ -51,7 +51,7 @@ class BookingController extends Controller
                 'remaining' => $s->remaining,
                 'capacity' => $s->capacity,
                 'available' => $available,
-                'note' => $s->is_closed ? 'Ditutup' : ($past ? 'Lewat' : ($s->remaining > 0 ? 'Sisa ' . $s->remaining : 'Penuh')),
+                'note' => $s->is_closed ? 'Ditutup' : ($past ? 'Lewat' : ($s->remaining > 0 ? 'Sisa '.$s->remaining : 'Penuh')),
             ];
         })->values();
 

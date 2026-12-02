@@ -27,6 +27,6 @@ class Slot extends Model
 
     public function getLabelAttribute(): string
     {
-        return jam($this->start_time) . ' - ' . jam($this->end_time);
+        return jam($this->start_time).' - '.jam($this->end_time);
     }
 }
