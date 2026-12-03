@@ -36,16 +36,16 @@ class SlotGenerator
         while ($cursor->copy()->addMinutes($duration)->lte($close)) {
             $end = $cursor->copy()->addMinutes($duration);
 
-            Slot::firstOrCreate(
-                [
-                    'date' => $dateStr,
-                    'start_time' => $cursor->format('H:i:s'),
-                ],
-                [
-                    'end_time' => $end->format('H:i:s'),
-                    'capacity' => $hour->capacity,
-                ]
-            );
+         Slot::updateOrCreate(
+            [
+        'date' => $dateStr,
+        'start_time' => $cursor->format('H:i:s'),
+        ],
+        [
+        'end_time' => $end->format('H:i:s'),
+        'capacity' => $hour->capacity,
+        ]
+        );
 
             $cursor = $end;
         }
