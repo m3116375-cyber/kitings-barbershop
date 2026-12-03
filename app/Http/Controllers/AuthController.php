@@ -37,33 +37,54 @@ class AuthController extends Controller
 
         return redirect()->intended($user->homeUrl());
     }
-
+    
     public function showRegister()
+    
     {
         return view('auth.register');
-    }
-
-    public function register(Request $request)
-    {
-        $data = $request->validate([
+        
+        }
+        
+        public function register(Request $request)
+        
+        {
+            $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
-
-        $user = User::create($data + [
-            'role' => User::ROLE_PELANGGAN,
-        ]);
-
-        event(new Registered($user));
-
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return redirect()->route('verification.notice')
-            ->with('success', 'Registrasi berhasil. Silakan periksa email untuk verifikasi akun.');
-    }
+            
+            ]);
+            
+            $user = User::create($data + [
+                'role' => User::ROLE_PELANGGAN,
+                ]);
+                
+                try {
+                    event(new Registered($user));
+                    } catch (\Throwable $e) {
+                        report($e);
+                        
+                        
+                        Auth::login($user);
+                        $request->session()->regenerate();
+                        
+                        return redirect()->route('verification.notice')
+                        
+                        ->with('warning', 'Registrasi berhasil, tetapi e-mail verifikasi belum terkirim. Silakan tekan "Kirim Ulang Tautan Verifikasi".');
+                        
+                        }
+                        Auth::login($user);
+                        
+                        
+                        $request->session()->regenerate();
+                        
+                        
+                        return redirect()->route('verification.notice')
+                        
+                        ->with('success', 'Registrasi berhasil. Silakan periksa email untuk verifikasi akun.');
+                        
+                        }
 
     public function verifyNotice(Request $request)
     {
