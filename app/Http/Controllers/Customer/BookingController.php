@@ -25,37 +25,70 @@ class BookingController extends Controller
         ]);
     }
 
-    /** JSON daftar slot pada satu tanggal (dipakai halaman booking pelanggan dan jadwal ulang admin). */
+    /**
+     * JSON daftar slot pada satu tanggal.
+     * Hanya menampilkan slot sesuai jam operasional.
+     */
     public function slots(Request $request)
     {
-        $data = $request->validate(['date' => ['required', 'date_format:Y-m-d']]);
+        $data = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+        ]);
+
         $date = Carbon::parse($data['date'])->startOfDay();
         $today = Carbon::today();
 
-        if ($date->lt($today) || $date->gt($today->copy()->addDays(config('kitings.max_days_ahead')))) {
-            return response()->json(['slots' => [], 'message' => 'Tanggal di luar rentang booking yang diizinkan.']);
+        if (
+            $date->lt($today) ||
+            $date->gt($today->copy()->addDays(config('kitings.max_days_ahead')))
+        ) {
+            return response()->json([
+                'slots' => [],
+                'message' => 'Tanggal di luar rentang booking yang diizinkan.',
+            ]);
         }
 
         $hour = OperatingHour::where('day_of_week', $date->dayOfWeek)->first();
+
         if (! $hour || ! $hour->is_open) {
-            return response()->json(['slots' => [], 'message' => 'Barbershop tutup pada hari tersebut.']);
+            return response()->json([
+                'slots' => [],
+                'message' => 'Barbershop tutup pada hari tersebut.',
+            ]);
         }
 
-        $slots = SlotGenerator::ensureForDate($date)->map(function (Slot $s) use ($date) {
-            $past = $date->isToday() && Carbon::parse($s->date.' '.$s->start_time)->lte(now());
-            $available = ! $s->is_closed && $s->remaining > 0 && ! $past;
+        $slots = SlotGenerator::ensureForDate($date)
+            ->filter(function (Slot $s) use ($hour) {
+                return $s->start_time >= $hour->open_time
+                    && $s->start_time < $hour->close_time;
+            })
+            ->map(function (Slot $s) use ($date) {
+                $past = $date->isToday()
+                    && Carbon::parse($s->date.' '.$s->start_time)->lte(now());
 
-            return [
-                'id' => $s->id,
-                'label' => $s->label,
-                'remaining' => $s->remaining,
-                'capacity' => $s->capacity,
-                'available' => $available,
-                'note' => $s->is_closed ? 'Ditutup' : ($past ? 'Lewat' : ($s->remaining > 0 ? 'Sisa '.$s->remaining : 'Penuh')),
-            ];
-        })->values();
+                $available = ! $s->is_closed && $s->remaining > 0 && ! $past;
 
-        return response()->json(['slots' => $slots, 'message' => $slots->isEmpty() ? 'Belum ada slot pada tanggal ini.' : null]);
+                return [
+                    'id' => $s->id,
+                    'label' => $s->label,
+                    'remaining' => $s->remaining,
+                    'capacity' => $s->capacity,
+                    'available' => $available,
+                    'note' => $s->is_closed
+                        ? 'Ditutup'
+                        : ($past
+                            ? 'Lewat'
+                            : ($s->remaining > 0 ? 'Sisa '.$s->remaining : 'Penuh')),
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'slots' => $slots,
+            'message' => $slots->isEmpty()
+                ? 'Belum ada slot pada tanggal ini.'
+                : null,
+        ]);
     }
 
     public function store(Request $request, BookingManager $manager)
@@ -85,6 +118,8 @@ class BookingController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('orders.pay', $booking)->with('success', 'Booking berhasil dibuat. Silakan pilih metode pembayaran.');
+        return redirect()
+            ->route('orders.pay', $booking)
+            ->with('success', 'Booking berhasil dibuat. Silakan pilih metode pembayaran.');
     }
 }
