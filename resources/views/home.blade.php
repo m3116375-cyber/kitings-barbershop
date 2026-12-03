@@ -80,11 +80,15 @@
                     </tr>
                 @endforeach
             </table>
-        </div>
         <div class="bg-black/40 backdrop-blur-sm border border-white/15 rounded-xl p-4 sm:p-5">
             <h2 class="font-serif text-xl font-semibold mb-3">Kontak</h2>
-            <p class="text-sm text-white/80">Telepon/WA: {{ config('kitings.phone') }}</p>
-            <p class="text-sm text-white/80 mt-1">Alamat: {{ config('kitings.address') }}</p>
+            
+            <p class="text-sm text-white/80">
+                Telepon/WA: 0838-9861-3945
+            </p>
+            
+            <p class="text-sm text-white/80 mt-1">
+                Alamat: Hidayah, Batipuh Panjang, Kec. Koto Tangah, Kota Padang, Sumatera Barat, Padang, Indonesia, 25173
+            </p>
         </div>
-    </section>
 @endsection
