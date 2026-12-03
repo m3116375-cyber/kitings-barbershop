@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Middleware\RoleMiddleware;
@@ -12,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+
+        // Mengenali HTTPS dari reverse proxy hosting
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);

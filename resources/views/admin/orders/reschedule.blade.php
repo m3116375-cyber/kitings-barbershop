@@ -5,6 +5,7 @@
         <a href="{{ route('admin.orders.show', $booking) }}"
             class="inline-flex items-center min-h-[44px] text-sm text-stone-500 hover:text-brand">&larr; Detail pesanan</a>
         <h1 class="text-xl sm:text-2xl font-bold">Jadwalkan Ulang {{ $booking->code }}</h1>
+        data-slots-url="{{ route('slots.json', [], false) }}"
     </div>
     <form method="POST" action="{{ route('admin.orders.reschedule.store', $booking) }}" id="resched-app"
         data-slots-url="{{ route('slots.json') }}" class="bg-white border border-stone-200 rounded-lg p-4 max-w-2xl">

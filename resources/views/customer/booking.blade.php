@@ -9,6 +9,7 @@
     </section>
 
     <form method="POST" action="{{ route('booking.store') }}" id="booking-app" data-slots-url="{{ route('slots.json') }}"
+    data-slots-url="{{ route('slots.json', [], false) }}"
         data-old-slot="{{ old('slot_id') }}" class="grid lg:grid-cols-3 gap-6">
         @csrf
         <div class="lg:col-span-2 min-w-0 space-y-4 sm:space-y-6">
